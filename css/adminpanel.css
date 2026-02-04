@@ -1,0 +1,253 @@
+:root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #222;
+    --accent: #6c5ce7;
+}
+
+body.dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --accent: #00e5ff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Segoe UI, Arial
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    transition: .3s
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh
+}
+
+/* Sidebar */
+.sidebar {
+    width: 230px;
+    background: linear-gradient(180deg, var(--accent), #4b3cc4);
+    color: #fff;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 20px
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.sidebar button:hover {
+    background: rgba(255, 255, 255, 0.3)
+}
+
+.logout {
+    background: #ff4d4d !important
+}
+
+/* Main */
+.main {
+    flex: 1;
+    padding: 25px
+}
+
+.section {
+    display: none
+}
+
+.section.active {
+    display: block
+}
+
+/* Card */
+.card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.card h3 {
+    margin-bottom: 15px;
+    color: var(--accent)
+}
+
+/* Forms */
+.form-grid {
+    display: grid;
+    gap: 12px
+}
+
+input {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+.btn {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn:hover {
+    opacity: .9
+}
+
+/* Game Boxes */
+.game-wrapper {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.game-box {
+    flex: 1;
+    min-width: 180px;
+    background: linear-gradient(135deg, var(--accent), #4834d4);
+    padding: 15px;
+    border-radius: 15px;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.game-box h4 {
+    margin-bottom: 10px
+}
+
+/* Premium Dropdown */
+.dropdown-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.dropdown-row select {
+    appearance: none;
+    width: 60px;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    background: #fff;
+}
+
+label {
+    margin-top: 6px;
+    font-weight: 700;
+}
+
+/* History Rows */
+.results-section {
+    margin-top: 10px
+}
+
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 14px;
+}
+
+.result-row span {
+    flex: 1;
+    text-align: center
+}
+
+.result-row.header {
+    font-weight: bold;
+    color: var(--accent);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.result-row .num {
+    font-size: 18px;
+    font-weight: bold;
+    color: #00e5ff;
+    text-shadow: 0 0 8px #00e5ff;
+}
+
+/* Top Bar */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.toggle {
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+}
+
+/* Responsive */
+@media(max-width:768px) {
+    .layout {
+        flex-direction: column
+    }
+
+    .sidebar {
+        width: 100%;
+        text-align: center
+    }
+
+    .game-wrapper {
+        flex-direction: column
+    }
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid white;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    display: inline-block;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+    cursor: not-allowed;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
