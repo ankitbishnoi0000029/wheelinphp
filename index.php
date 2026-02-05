@@ -88,35 +88,6 @@
                         <small>15 minutes per round</small>
                     </div>
                 </div>
-
-                <label>
-                    Enter values for all 6 wheels<br>
-                    <small>
-                        <code>3,5,1,7,2,8</code> or <code>351728</code><br>
-                        Leave empty for random
-                    </small>
-                </label>
-
-                <input
-                    type="text"
-                    id="masterInput"
-                    class="masterInput"
-                    placeholder="e.g. 1,2,3,4,5,6"
-                    maxlength="20"
-                    autocomplete="off">
-
-                <div class="wheel-labels">
-                    <span>A1</span>
-                    <span>A2</span>
-                    <span>B1</span>
-                    <span>B2</span>
-                    <span>C1</span>
-                    <span>C2</span>
-                </div>
-
-                <button id="masterSpinBtn" class="masterSpinBtn">
-                    🔄 SPIN ALL
-                </button>
                 <div class="live-results">
                     <div class="results-header">
                         <div class="header-content">
@@ -131,17 +102,17 @@
                     <div class="results-grid">
                         <div class="result-card card-a">
                             <div class="card-label">A</div>
-                            <div class="card-value">05</div>
+                            <div class="card-value " id="resultA">--</div>
                         </div>
 
                         <div class="result-card card-b">
                             <div class="card-label">B</div>
-                            <div class="card-value">81</div>
+                            <div class="card-value" id="resultB">--</div>
                         </div>
 
                         <div class="result-card card-c">
                             <div class="card-label">C</div>
-                            <div class="card-value">94</div>
+                            <div class="card-value" id="resultC">--</div>
                         </div>
                     </div>
                 </div>

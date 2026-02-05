@@ -18,7 +18,7 @@ var SPIN_DURATION = 10000; // 10 seconds
 // ── TIMING CONFIGURATION ──
 var MATCH_START_HOUR = 9;   // 9 AM
 var MATCH_START_MIN = 0;
-var MATCH_END_HOUR = 24;  // 9 PM (21:00 in 24-hour format)
+var MATCH_END_HOUR = 21;  // 9 PM (21:00 in 24-hour format)
 var MATCH_END_MIN = 15;
 var ROUND_DURATION = 2;  // 15 minutes per round
 
@@ -27,6 +27,7 @@ var currentRound = {
     startTime: null,
     endTime: null,
     isActive: false,
+    showResultdisplay: [],
     result: []
 };
 
@@ -119,7 +120,6 @@ function updateTimer() {
     var timerDisplay = document.getElementById('timerDisplay');
     var roundDisplay = document.getElementById('roundNumber');
     var statusDisplay = document.getElementById('matchStatus');
-    var spinBtn = document.getElementById('masterSpinBtn');
 
     if (!isMatchTime()) {
         var ist = getISTTime();
@@ -131,7 +131,6 @@ function updateTimer() {
             statusDisplay.className = 'match-status waiting';
             timerDisplay.textContent = 'Match starts at 9:00 AM IST';
             roundDisplay.textContent = 'Round: -';
-            spinBtn.disabled = true;
             currentRound.isActive = false;
         } else {
             // After match ends
@@ -139,7 +138,6 @@ function updateTimer() {
             statusDisplay.className = 'match-status ended';
             timerDisplay.textContent = 'Match ended at 9:15 PM IST';
             roundDisplay.textContent = 'Round: Finished';
-            spinBtn.disabled = true;
             currentRound.isActive = false;
         }
         return;
@@ -185,13 +183,12 @@ function updateTimer() {
             break;
         }
     }
-    spinBtn.disabled = anySpinning || timeLeft === 0;
 
     // Warning when time is low
     if (timeLeft <= 30 && timeLeft > 0) {
         timerDisplay.style.color = '#ff4444';
         timerDisplay.style.fontWeight = 'bold';
-       
+
     } else {
         timerDisplay.style.color = '#fff';
         timerDisplay.style.fontWeight = '600';
@@ -201,10 +198,10 @@ function updateTimer() {
             url: "../config/functions.php",
             data: { action: 'get_selected_value' },
             type: "GET",
-            dataType: "json",   // 🔥 IMPORTANT
+            dataType: "json",
             success: function (response) {
                 console.log("Server Result:", response);
-                currentRound.result = response; // ye ab array hoga
+                currentRound.result = response;
             }
         });
 
@@ -212,6 +209,44 @@ function updateTimer() {
     if (timeLeft <= 10 && timeLeft > 0) {
         spinAll();
     }
+    if (timeLeft === 0) {
+
+        $.ajax({
+            url: "../config/functions.php",
+            data: { action: 'get_history_result' },
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                console.log("History Result:", response);
+                showResultUi(response.data);
+                if (response.status === "success") {
+                    currentRound.result = response.data;   // store result
+                    // show on screen
+
+                    $.ajax({
+                        url: "../config/functions.php",
+                        data: { action: 'clear' },
+                        type: "GET",
+                        dataType: "json",
+                        success: function (clr) {
+                            console.log("History Cleared:", clr);
+                        },
+                        error: function (xhr) {
+                            console.error("Clear Error:", xhr.responseText);
+                        }
+                    });
+
+                } else {
+                    console.warn("No history result found");
+                }
+            },
+            error: function (xhr) {
+                console.error("Fetch Error:", xhr.responseText);
+            }
+        });
+
+    }
+
 }
 
 // Start timer system
@@ -383,26 +418,16 @@ function getResult(w) {
 
     w.result = segments[index];
 
-    console.log("╔════════════════════════════╗");
-    console.log("║  " + w.name + " - RESULT          ║");
-    console.log("╠════════════════════════════╣");
-    console.log("  Round   : " + currentRound.number);
-    console.log("  Target  : " + w.targetResult);
-    console.log("  Result  : " + w.result);
-    console.log("  Match   : " + (w.result === w.targetResult ? "✅ CORRECT!" : "❌ WRONG!"));
-    console.log("╚════════════════════════════╝");
-    setTimeout(() => {
-        $.ajax({
-            url: "../config/functions.php",
-            data: { action: 'clear' },
-            type: "GET",
-            dataType: "json",   
-            success: function (response) {
-                console.log("Server Result:", response);
-                currentRound.result = response; // ye ab array hoga
-            }
-        });
-    },2000)
+    // console.log("╔════════════════════════════╗");
+    // console.log("║  " + w.name + " - RESULT          ║");
+    // console.log("╠════════════════════════════╣");
+    // console.log("  Round   : " + currentRound.number);
+    // console.log("  Target  : " + w.targetResult);
+    // console.log("  Result  : " + w.result);
+    // console.log("  Match   : " + (w.result === w.targetResult ? "✅ CORRECT!" : "❌ WRONG!"));
+    // console.log("╚════════════════════════════╝");
+
+
 }
 
 // =============================================
@@ -527,10 +552,30 @@ function spinAll() {
 
     var values = parseInputValues(wheels.length);
 
-    document.getElementById('masterSpinBtn').disabled = true;
-
     console.log("🎲 SPINNING ALL WHEELS - Round " + currentRound.number);
-    console.log("Values: " + values.join(', '));
+    console.log("Values: " + values);
+
+    var arr = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    var payload = {};
+    for (var i = 0; i < arr.length; i++) {
+        payload[arr[i]] = values[i];
+    }
+    $.ajax({
+        url: "../config/functions.php",
+        type: "POST",
+        dataType: "json",
+        data: {
+            action: "saveResult",
+            results: payload,
+            date: new Date().toISOString()
+        },
+        success: function (res) {
+            console.log(res);
+        }
+    });
+
+
+
 
     for (var i = 0; i < wheels.length; i++) {
         spinWheel(wheels[i], values[i]);
@@ -541,17 +586,48 @@ function spinAll() {
         if (currentRound.isActive) {
             var now = getISTTime();
             var timeLeft = Math.floor((currentRound.endTime - now) / 1000);
-            if (timeLeft > 0) {
-                document.getElementById('masterSpinBtn').disabled = false;
-            }
         }
     }, SPIN_DURATION + 500);
+}
+
+
+function showResultUi(result) {
+    if (!result) return;
+
+    let A = (result.A1 ?? '') + (result.A2 ?? '');
+    let B = (result.B1 ?? '') + (result.B2 ?? '');
+    let C = (result.C1 ?? '') + (result.C2 ?? '');
+
+    $("#resultA").text(A || '--');
+    $("#resultB").text(B || '--');
+    $("#resultC").text(C || '--');
+}
+
+function setWheelToResult(w, value) {
+    var val = String(value);
+    var index = segments.indexOf(val);
+    if (index === -1) return;
+
+    var arcSize = (2 * Math.PI) / segments.length;
+
+    // pointer top pe hai, to wheel ko ulta rotate karte hain
+    var desiredAngle = -Math.PI / 2 - index * arcSize - arcSize / 2;
+
+    w.currentAngle = desiredAngle;
+    w.startAngle = desiredAngle;
+    w.targetAngle = desiredAngle;
+    w.spinning = false;
+    w.result = val;
+
+    drawWheel(w);
 }
 
 // =============================================
 // INIT — page load hone pe sab wheels banao
 // =============================================
 window.addEventListener('load', function () {
+
+
     var containers = document.querySelectorAll('.container');
 
     for (var i = 0; i < containers.length; i++) {
@@ -587,21 +663,35 @@ window.addEventListener('load', function () {
     }
 
     console.log("🎡 Total " + wheels.length + " wheels ready!");
+    $.ajax({
+        url: "../config/functions.php",
+        data: { action: 'get_history_result' },
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            console.log("History Result:", response);
+
+            if (response.status === "success" && response.data) {
+
+                // server object → values array banaya
+                var values = Object.values(response.data);
+
+                for (var i = 0; i < wheels.length; i++) {
+                    var val = values[i] ?? randomDigit();
+                    setWheelToResult(wheels[i], val);  // 🔥 wheel ko correct number pe set karo
+                }
+
+                showResultUi(response.data);
+            }
+        },
+        error: function (xhr) {
+            console.error("Fetch Error:", xhr.responseText);
+        }
+    });
 
     // Start timer system
     startTimerSystem();
-
-    // master button event
-    document.getElementById('masterSpinBtn').addEventListener('click', spinAll);
-
-    // Enter key
-    document.getElementById('masterInput').addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') spinAll();
-    });
-    // sirf digits, comma, space allow karo
-    document.getElementById('masterInput').addEventListener('input', function (e) {
-        e.target.value = e.target.value.replace(/[^0-9,\s]/g, '');
-    });
+    console.log(w.result,"wwwwwwwwwwwwww");
 
     console.log("⏰ Timer system started!");
     console.log("Match Time: 9:00 AM - 9:15 PM IST");

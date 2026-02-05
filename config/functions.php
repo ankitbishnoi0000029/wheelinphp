@@ -168,3 +168,82 @@ if (isset($_GET['action']) && $_GET['action'] == "clear") {
 
     exit;
 }
+
+
+if (isset($_POST['action']) && $_POST['action'] === "saveResult") {
+
+    header('Content-Type: application/json');
+
+    if (isset($_POST['results']) && is_array($_POST['results'])) {
+
+        $r = $_POST['results'];
+
+        // 🎯 Safe value fetch (force int or NULL)
+        $A1 = isset($r['A1']) && $r['A1'] !== '' ? (int)$r['A1'] : null;
+        $A2 = isset($r['A2']) && $r['A2'] !== '' ? (int)$r['A2'] : null;
+        $B1 = isset($r['B1']) && $r['B1'] !== '' ? (int)$r['B1'] : null;
+        $B2 = isset($r['B2']) && $r['B2'] !== '' ? (int)$r['B2'] : null;
+        $C1 = isset($r['C1']) && $r['C1'] !== '' ? (int)$r['C1'] : null;
+        $C2 = isset($r['C2']) && $r['C2'] !== '' ? (int)$r['C2'] : null;
+
+        // 📅 Date from JS or current
+        $date = !empty($_POST['date']) ? $_POST['date'] : date("Y-m-d H:i:s");
+
+        // ✅ Prepared Statement (SAFE)
+        $stmt = $conn->prepare("INSERT INTO game_history (A1, A2, B1, B2, C1, C2, date) VALUES (?, ?, ?, ?, ?, ?, ?)");
+
+        if (!$stmt) {
+            echo json_encode([
+                "status" => "error",
+                "message" => "Prepare failed",
+                "error" => $conn->error
+            ]);
+            exit;
+        }
+
+        $stmt->bind_param("iiiiiis", $A1, $A2, $B1, $B2, $C1, $C2, $date);
+
+        if ($stmt->execute()) {
+            echo json_encode([
+                "status" => "success",
+                "insert_id" => $stmt->insert_id
+            ]);
+        } else {
+            echo json_encode([
+                "status" => "error",
+                "message" => "Execute failed",
+                "error" => $stmt->error
+            ]);
+        }
+
+        $stmt->close();
+    } else {
+        echo json_encode([
+            "status" => "error",
+            "message" => "Results data missing or invalid"
+        ]);
+    }
+
+    exit;
+}
+
+
+if (isset($_GET['action']) && $_GET['action'] === 'get_history_result') {
+
+
+    header('Content-Type: application/json');
+
+    $sql = "SELECT A1,A2,B1,B2,C1,C2
+            FROM game_history
+            ORDER BY id DESC
+            LIMIT 1";
+
+    $result = $conn->query($sql);
+
+    if ($row = $result->fetch_assoc()) {
+        echo json_encode(["status" => "success", "data" => $row]);
+    } else {
+        echo json_encode(["status" => "no_data"]);
+    }
+    exit;
+}
